@@ -118,13 +118,20 @@ public class MainActivity extends Activity {
     }
 
     void show(ImageView view, float[] img) {
-        int[] px = new int[Net.N];
-        for (int i = 0; i < Net.N; i++) {
-            int g = Math.max(0, Math.min(255, (int) ((1 - img[i]) * 127.5f)));
-            px[i] = Color.rgb(g, g, g);
-        }
-        Bitmap small = Bitmap.createBitmap(px, Net.S, Net.S, Bitmap.Config.ARGB_8888);
-        view.setImageBitmap(Bitmap.createScaledBitmap(small, 800, 800, true));
+        int W = 256, S = Net.S;
+        int[] px = new int[W * W];
+        for (int y = 0; y < W; y++)
+            for (int x = 0; x < W; x++) {
+                float fx = Math.max(0, Math.min(S - 1, (x + .5f) * S / W - .5f));
+                float fy = Math.max(0, Math.min(S - 1, (y + .5f) * S / W - .5f));
+                int x0 = (int) fx, y0 = (int) fy, x1 = Math.min(S - 1, x0 + 1), y1 = Math.min(S - 1, y0 + 1);
+                float ax = fx - x0, ay = fy - y0;
+                float v = (img[y0 * S + x0] * (1 - ax) + img[y0 * S + x1] * ax) * (1 - ay)
+                        + (img[y1 * S + x0] * (1 - ax) + img[y1 * S + x1] * ax) * ay;
+                int g = Math.max(0, Math.min(255, (int) (127.5f - v * 500)));
+                px[y * W + x] = Color.rgb(g, g, g);
+            }
+        view.setImageBitmap(Bitmap.createBitmap(px, W, W, Bitmap.Config.ARGB_8888));
     }
 
     void refresh() {
